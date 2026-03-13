@@ -1,0 +1,73 @@
+# Python
+
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+
+venv/
+ENV/
+env/
+.venv
+.env
+
+# Testing
+
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+coverage.xml
+*.cover
+
+# IDEs
+
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+
+.DS_Store
+Thumbs.db
+
+# Logs
+
+*.log
+
+# Environment variables
+
+.env
+.env.*
+*.env
+
+# MyPy
+
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pyre-Playground
+
+.pyre-playground/
+
+# Environments
+
+.env
+.venv

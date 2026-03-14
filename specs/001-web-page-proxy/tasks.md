@@ -119,15 +119,15 @@ description: "Task list for Web Page Proxy implementation"
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T036 [P] [US3] Integration test for navigation (navigate multiple pages, use back/forward) in tests/integration/test_user_flows.py
+- [X] T036 [P] [US3] Integration test for navigation (navigate multiple pages, use back/forward) in tests/integration/test_user_flows.py
 
 ### Implementation for User Story 3
 
-- [ ] T037 [US3] Maintain URL in browser address bar in src/api/proxy.py (preserve URL in query parameter for navigation history)
-- [ ] T038 [US3] Handle URL query parameter in GET / endpoint in src/api/proxy.py (auto-fetch page when URL provided in query parameter)
-- [ ] T039 [US3] Support browser refresh in src/api/proxy.py (re-fetch current page on refresh)
-- [ ] T040 [US3] Follow HTTP redirects in src/services/http_client.py (implement redirect chain following for 301, 302, 307, 308, limit to 10 redirects)
-- [ ] T041 [US3] Add navigation logging in src/api/proxy.py (log navigation events: URL access, back/forward, refresh)
+- [X] T037 [US3] Maintain URL in browser address bar in src/api/proxy.py (preserve URL in query parameter for navigation history)
+- [X] T038 [US3] Handle URL query parameter in GET / endpoint in src/api/proxy.py (auto-fetch page when URL provided in query parameter)
+- [X] T039 [US3] Support browser refresh in src/api/proxy.py (re-fetch current page on refresh)
+- [X] T040 [US3] Follow HTTP redirects in src/services/http_client.py (implement redirect chain following for 301, 302, 307, 308, limit to 10 redirects)
+- [X] T041 [US3] Add navigation logging in src/api/proxy.py (log navigation events: URL access, back/forward, refresh)
 
 **Checkpoint**: All user stories should now be independently functional
 
@@ -137,15 +137,15 @@ description: "Task list for Web Page Proxy implementation"
 
 **Purpose**: Improvements that affect multiple user stories
 
-- [ ] T042 [P] Implement GET /api/v1/health health check endpoint in src/api/proxy.py (lightweight endpoint for monitoring)
-- [ ] T043 [P] Add unit tests for health check endpoint in tests/contract/test_proxy_api.py
-- [ ] T044 Add performance monitoring metrics in src/main.py (track page fetch time, resource load time, redirect handling)
-- [ ] T045 Security hardening in src/services/http_client.py (verify TLS 1.2+ minimum, reject self-signed certificates, certificate validation)
-- [ ] T046 Add error tracking with stack traces in src/main.py (log technical details server-side only, not returned to users)
-- [ ] T047 Code cleanup and refactoring in src/ (remove dead code, consolidate duplicate logic)
-- [ ] T048 Update requirements.txt with exact dependency versions
-- [ ] T049 Update .gitignore with Python-specific patterns (venv/, __pycache__/, .pytest_cache/)
-- [ ] T050 Run quickstart.md validation (test installation instructions, server startup, example URLs)
+- [X] T042 [P] Implement GET /api/v1/health health check endpoint in src/api/proxy.py (lightweight endpoint for monitoring)
+- [X] T043 [P] Add unit tests for health check endpoint in tests/contract/test_proxy_api.py
+- [X] T044 Add performance monitoring metrics in src/main.py (track page fetch time, resource load time, redirect handling)
+- [X] T045 Security hardening in src/services/http_client.py (verify TLS 1.2+ minimum, reject self-signed certificates, certificate validation)
+- [X] T046 Add error tracking with stack traces in src/main.py (log technical details server-side only, not returned to users)
+- [X] T047 Code cleanup and refactoring in src/ (remove dead code, consolidate duplicate logic)
+- [X] T048 Update requirements.txt with exact dependency versions
+- [X] T049 Update .gitignore with Python-specific patterns (venv/, __pycache__/, .pytest_cache/)
+- [X] T050 Run quickstart.md validation (test installation instructions, server startup, example URLs)
 
 ---
 

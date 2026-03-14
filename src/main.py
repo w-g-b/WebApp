@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 import uvicorn
 import datetime
+import traceback
 
 from src.models.proxy_request import ProxyRequest
 from src.models.fetched_page import FetchedPage
@@ -22,9 +23,20 @@ logger = logging.getLogger(__name__)
 
 app = FastAPI(title="Web Page Proxy", version="1.0.0")
 
-http_client = HttpClient()
+http_client = HttpClient(
+    timeout=10.0, max_connections=10, max_keepalive_connections=5, max_redirects=10
+)
 validator = Validator()
 url_rewriter = UrlRewriter()
+
+metrics = {
+    "page_fetch_time": [],
+    "resource_load_time": [],
+    "redirect_handling": 0,
+    "total_requests": 0,
+    "successful_requests": 0,
+    "failed_requests": 0,
+}
 
 CORS_PROXIES = {
     "allow_origins": ["*"],
@@ -39,26 +51,43 @@ app.add_middleware(CORSMiddleware, **CORS_PROXIES)
 @app.get("/")
 async def proxy_page(request: Request, url: str = Query(None)):
     start_time = time.time()
+    client_ip = request.client.host if request.client else "unknown"
+    referer = request.headers.get("referer", "")
+    user_agent = request.headers.get("user-agent", "")
+
+    metrics["total_requests"] += 1
 
     if not url:
+        logger.info(f"Landing page accessed from {client_ip}")
         return HTMLResponse(content=generate_landing_page())
 
     try:
-        proxy_request = ProxyRequest(url=url, client_ip=request.client.host)
+        proxy_request = ProxyRequest(url=url, client_ip=client_ip)
+        logger.info(f"Navigation: URL access to {proxy_request.url} from {client_ip}")
         logger.info(
-            f"Proxy request: {proxy_request.url} from {proxy_request.client_ip}"
+            f"Navigation context - Referer: {referer}, User-Agent: {user_agent}"
         )
 
         is_valid, error_code = validator.validate_url(url)
         if not is_valid:
             error_response = ErrorResponse.create(error_code, url)
-            logger.warning(f"Validation failed: {error_code} for {url}")
+            logger.warning(
+                f"Navigation failed: Validation failed: {error_code} for {url}"
+            )
+            logger.error(
+                f"Technical details: {error_code} for {url} | Stack trace: {traceback.format_exc()}"
+            )
+            metrics["failed_requests"] += 1
             return HTMLResponse(content=generate_error_page(error_response))
 
         response, error_code = await http_client.fetch(url)
         if error_code:
             error_response = ErrorResponse.create(error_code, url)
-            logger.error(f"Fetch failed: {error_code} for {url}")
+            logger.error(f"Navigation failed: Fetch failed: {error_code} for {url}")
+            logger.error(
+                f"Technical details: {error_code} for {url} | Stack trace: {traceback.format_exc()}"
+            )
+            metrics["failed_requests"] += 1
             return HTMLResponse(content=generate_error_page(error_response))
 
         content = response.content
@@ -69,21 +98,33 @@ async def proxy_page(request: Request, url: str = Query(None)):
             references = url_rewriter.extract_references(html_content, url)
             rewritten_html = url_rewriter.rewrite_html(html_content, references, url)
 
+            logger.info(f"Navigation success: Page loaded for {url}")
+            metrics["successful_requests"] += 1
             return HTMLResponse(content=rewritten_html, headers={"X-Proxy-URL": url})
         else:
+            metrics["successful_requests"] += 1
             return HTMLResponse(content=content)
 
     except ValueError as e:
         error_response = ErrorResponse.create(str(e), url)
-        logger.warning(f"Value error: {str(e)} for {url}")
+        logger.warning(f"Navigation error: {str(e)} for {url}")
+        logger.error(
+            f"Technical details: ValueError for {url} | Stack trace: {traceback.format_exc()}"
+        )
+        metrics["failed_requests"] += 1
         return HTMLResponse(content=generate_error_page(error_response))
     except Exception as e:
         error_response = ErrorResponse.create("NETWORK_ERROR", url)
-        logger.error(f"Unexpected error: {str(e)} for {url}")
+        logger.error(f"Navigation error: Unexpected error: {str(e)} for {url}")
+        logger.error(
+            f"Technical details: Exception for {url} | Stack trace: {traceback.format_exc()}"
+        )
+        metrics["failed_requests"] += 1
         return HTMLResponse(content=generate_error_page(error_response))
     finally:
         elapsed = time.time() - start_time
-        logger.info(f"Request completed in {elapsed:.2f}s for {url}")
+        metrics["page_fetch_time"].append(elapsed)
+        logger.info(f"Navigation request completed in {elapsed:.2f}s for {url}")
 
 
 @app.get("/proxy/{encoded_url:path}")
@@ -100,15 +141,24 @@ async def proxy_resource(encoded_url: str, request: Request):
             logger.warning(
                 f"Resource validation failed: {error_code} for {decoded_url}"
             )
+            logger.error(
+                f"Technical details: Validation failed for {decoded_url} | Stack trace: {traceback.format_exc()}"
+            )
+            metrics["failed_requests"] += 1
             return JSONResponse(content=error_response.dict(), status_code=400)
 
         response, error_code = await http_client.fetch(decoded_url)
         if error_code:
             error_response = ErrorResponse.create(error_code, decoded_url)
             logger.error(f"Resource fetch failed: {error_code} for {decoded_url}")
+            logger.error(
+                f"Technical details: Fetch failed for {decoded_url} | Stack trace: {traceback.format_exc()}"
+            )
+            metrics["failed_requests"] += 1
             return JSONResponse(content=error_response.dict(), status_code=502)
 
         content_type = response.headers.get("content-type", "application/octet-stream")
+        metrics["successful_requests"] += 1
 
         return HTMLResponse(
             content=response.content,
@@ -119,9 +169,14 @@ async def proxy_resource(encoded_url: str, request: Request):
     except Exception as e:
         error_response = ErrorResponse.create("NETWORK_ERROR", decoded_url)
         logger.error(f"Resource proxy error: {str(e)} for {decoded_url}")
+        logger.error(
+            f"Technical details: Exception for {decoded_url} | Stack trace: {traceback.format_exc()}"
+        )
+        metrics["failed_requests"] += 1
         return JSONResponse(content=error_response.dict(), status_code=502)
     finally:
         elapsed = time.time() - start_time
+        metrics["resource_load_time"].append(elapsed)
         logger.info(f"Resource request completed in {elapsed:.2f}s for {decoded_url}")
 
 
@@ -132,6 +187,23 @@ async def health_check():
             "status": "healthy",
             "version": "1.0.0",
             "timestamp": datetime.datetime.utcnow().isoformat(),
+            "metrics": {
+                "total_requests": metrics["total_requests"],
+                "successful_requests": metrics["successful_requests"],
+                "failed_requests": metrics["failed_requests"],
+                "redirect_handling": metrics["redirect_handling"],
+                "avg_page_fetch_time": (
+                    sum(metrics["page_fetch_time"]) / len(metrics["page_fetch_time"])
+                    if metrics["page_fetch_time"]
+                    else 0
+                ),
+                "avg_resource_load_time": (
+                    sum(metrics["resource_load_time"])
+                    / len(metrics["resource_load_time"])
+                    if metrics["resource_load_time"]
+                    else 0
+                ),
+            },
         }
     )
 

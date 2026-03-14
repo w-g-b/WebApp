@@ -21,7 +21,6 @@ venv/
 ENV/
 env/
 .venv
-.env
 
 # Testing
 
@@ -33,6 +32,7 @@ htmlcov/
 .nox/
 coverage.xml
 *.cover
+.pytest_cache
 
 # IDEs
 
@@ -50,6 +50,7 @@ Thumbs.db
 # Logs
 
 *.log
+*.log.*
 
 # Environment variables
 
@@ -67,7 +68,6 @@ dmypy.json
 
 .pyre-playground/
 
-# Environments
+# Ruff
 
-.env
-.venv
+.ruff_cache/

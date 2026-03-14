@@ -47,24 +47,3 @@ class ErrorResponse(BaseModel):
             ]
         }
     }
-
-    @classmethod
-    def create(
-        cls, error_code: str, target_url: Optional[str] = None
-    ) -> "ErrorResponse":
-        user_message = cls.ERROR_CODES.get(error_code, "An unknown error occurred")
-        return cls(
-            error_code=error_code, user_message=user_message, target_url=target_url
-        )
-
-    model_config = {
-        "json_schema_extra": {
-            "examples": [
-                {
-                    "error_code": "TIMEOUT_10S",
-                    "user_message": "Request timed out after 10 seconds",
-                    "target_url": "https://example.com",
-                }
-            ]
-        }
-    }

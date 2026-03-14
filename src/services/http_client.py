@@ -1,4 +1,5 @@
 import httpx
+import ssl
 from typing import Optional, Dict, Any, List
 
 
@@ -8,17 +9,25 @@ class HttpClient:
         timeout: float = 10.0,
         max_connections: int = 10,
         max_keepalive_connections: int = 5,
+        max_redirects: int = 10,
     ):
         limits = httpx.Limits(
             max_connections=max_connections,
             max_keepalive_connections=max_keepalive_connections,
         )
+
+        verify = ssl.create_default_context()
+        verify.minimum_version = ssl.TLSVersion.TLSv1_2
+        verify.check_hostname = True
+        verify.verify_mode = ssl.CERT_REQUIRED
+
         self.client = httpx.AsyncClient(
-            verify=True,
+            verify=verify,
             http2=True,
             timeout=timeout,
             limits=limits,
             follow_redirects=True,
+            max_redirects=max_redirects,
         )
 
     async def fetch(

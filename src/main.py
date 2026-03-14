@@ -323,6 +323,10 @@ def generate_error_page(error: ErrorResponse) -> str:
     <!DOCTYPE html>
     <html>
     <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="mobile-web-app-capable" content="yes">
         <title>Error - Web Page Proxy</title>
         <style>
             body {{
@@ -335,13 +339,33 @@ def generate_error_page(error: ErrorResponse) -> str:
             h1 {{ color: #d9534f; }}
             .error-code {{ font-family: monospace; background: #f8d7da; padding: 2px 6px; border-radius: 3px; }}
             .error-message {{ margin-top: 20px; font-size: 18px; }}
+            .navigation-options {{
+                margin-top: 30px;
+            }}
+            .navigation-options a {{
+                display: inline-block;
+                margin-right: 15px;
+                padding: 10px 20px;
+                background: #007bff;
+                color: white;
+                text-decoration: none;
+                border-radius: 5px;
+                min-width: 44px;
+                min-height: 44px;
+            }}
+            .navigation-options a:hover {{
+                background: #0056b3;
+            }}
         </style>
     </head>
     <body>
         <h1>Proxy Error</h1>
         <p><span class="error-code">{error.error_code}</span></p>
         <p class="error-message">{error.user_message}</p>
-        <p><a href="/">← Back to Proxy</a></p>
+        <div class="navigation-options">
+            <a href="/">Return to Home</a>
+            <a href="javascript:history.back()">Go Back</a>
+        </div>
     </body>
     </html>
     """

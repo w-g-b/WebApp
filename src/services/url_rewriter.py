@@ -35,7 +35,7 @@ class UrlRewriter:
         soup = BeautifulSoup(html, "html.parser")
         references = []
 
-        for tag in soup.find_all(["img", "link", "script", "source"]):
+        for tag in soup.find_all(["img", "link", "script", "source", "a"]):
             url = None
             resource_type = None
 
@@ -50,8 +50,10 @@ class UrlRewriter:
                 url = tag.get("src")
             elif tag.name == "source":
                 url = tag.get("src")
+            elif tag.name == "a":
+                url = tag.get("href")
 
-            if url and not url.startswith("data:"):
+            if url and not url.startswith("data:") and not url.startswith("#"):
                 resource_type = self.get_resource_type(url)
                 rewritten_url = self.rewrite_url(url, base_url)
 

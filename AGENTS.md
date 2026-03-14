@@ -3,6 +3,7 @@
 Auto-generated from all feature plans. Last updated: 2026-03-13
 
 ## Active Technologies
+- N/A (no database storage required - stateless proxy service) (002-image-navigation-support)
 
 - Python 3.11+ + FastAPI (web framework), httpx (async HTTP client with TLS 1.2+ support), beautifulsoup4 (HTML parsing) (001-web-page-proxy)
 
@@ -30,6 +31,7 @@ cd src [ONLY COMMANDS FOR ACTIVE TECHNOLOGIES][ONLY COMMANDS FOR ACTIVE TECHNOLO
 Python 3.11+: Follow standard conventions
 
 ## Recent Changes
+- 002-image-navigation-support: Added Python 3.11+ + FastAPI (web framework), httpx (async HTTP client with TLS 1.2+ support), beautifulsoup4 (HTML parsing)
 
 - 001-web-page-proxy: Added Python 3.11+ + FastAPI (web framework), httpx (async HTTP client with TLS 1.2+ support), beautifulsoup4 (HTML parsing)
 

@@ -1,8 +1,6 @@
 from pydantic import BaseModel, HttpUrl, field_validator
 from typing import Optional
 from datetime import datetime
-import ipaddress
-from urllib.parse import urlparse
 
 
 class ProxyRequest(BaseModel):
@@ -13,7 +11,16 @@ class ProxyRequest(BaseModel):
     @field_validator("url")
     @classmethod
     def validate_https_only(cls, v: str) -> str:
-        parsed = urlparse(v)
+        if not v or not v.strip():
+            raise ValueError("URL_EMPTY")
+
+        from urllib.parse import urlparse
+        import ipaddress
+
+        try:
+            parsed = urlparse(v)
+        except Exception:
+            raise ValueError("MALFORMED_URL")
 
         if not parsed.scheme or parsed.scheme.lower() != "https":
             raise ValueError("HTTP_REJECTED")
@@ -22,6 +29,11 @@ class ProxyRequest(BaseModel):
             raise ValueError("MALFORMED_URL")
 
         if parsed.hostname:
+            hostname = parsed.hostname.lower()
+
+            if hostname in ["localhost", "127.0.0.1", "::1", "0.0.0.0"]:
+                raise ValueError("LOCAL_NETWORK_BLOCKED")
+
             try:
                 ip = ipaddress.ip_address(parsed.hostname)
             except ValueError:
@@ -31,7 +43,7 @@ class ProxyRequest(BaseModel):
                     raise ValueError("LOCAL_NETWORK_BLOCKED")
 
         if len(v) > 2048:
-            raise ValueError("MALFORMED_URL")
+            raise ValueError("URL_TOO_LONG")
 
         return v
 

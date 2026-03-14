@@ -4,7 +4,13 @@ from urllib.parse import urlparse
 
 class Validator:
     def validate_url(self, url: str) -> tuple[bool, str]:
-        parsed = urlparse(url)
+        if not url or not url.strip():
+            return False, "URL_EMPTY"
+
+        try:
+            parsed = urlparse(url)
+        except Exception:
+            return False, "MALFORMED_URL"
 
         if not parsed.scheme or parsed.scheme.lower() != "https":
             return False, "HTTP_REJECTED"
@@ -13,6 +19,11 @@ class Validator:
             return False, "MALFORMED_URL"
 
         if parsed.hostname:
+            hostname = parsed.hostname.lower()
+
+            if hostname in ["localhost", "127.0.0.1", "::1", "0.0.0.0"]:
+                return False, "LOCAL_NETWORK_BLOCKED"
+
             try:
                 ip = ipaddress.ip_address(parsed.hostname)
             except ValueError:
@@ -22,6 +33,6 @@ class Validator:
                     return False, "LOCAL_NETWORK_BLOCKED"
 
         if len(url) > 2048:
-            return False, "MALFORMED_URL"
+            return False, "URL_TOO_LONG"
 
         return True, ""

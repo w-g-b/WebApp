@@ -19,11 +19,11 @@ class UrlRewriter:
         }
 
     def get_resource_type(self, url: str) -> ResourceType:
+        if url.startswith("data:"):
+            return ResourceType.OTHER
+
         parsed = urlparse(url)
         path = parsed.path.lower()
-
-        if path.startswith("data:"):
-            return ResourceType.OTHER
 
         for resource_type, pattern in self.resource_patterns.items():
             if pattern.search(path):
@@ -37,12 +37,13 @@ class UrlRewriter:
 
         for tag in soup.find_all(["img", "link", "script", "source"]):
             url = None
+            resource_type = None
 
             if tag.name == "img":
                 url = tag.get("src") or tag.get("data-src")
             elif tag.name == "link":
                 href = tag.get("href")
-                rel = tag.get("rel", "").lower()
+                rel = str(tag.get("rel", "")).lower()
                 if "stylesheet" in rel or "icon" in rel:
                     url = href
             elif tag.name == "script":
@@ -50,7 +51,7 @@ class UrlRewriter:
             elif tag.name == "source":
                 url = tag.get("src")
 
-            if url:
+            if url and not url.startswith("data:"):
                 resource_type = self.get_resource_type(url)
                 rewritten_url = self.rewrite_url(url, base_url)
 
@@ -114,5 +115,4 @@ class UrlRewriter:
             return url
 
         absolute_url = urljoin(base_url, url)
-        encoded_url = absolute_url.replace("://", "%3A%2F%2F")
-        return f"/proxy/{encoded_url}"
+        return f"/proxy/{absolute_url}"

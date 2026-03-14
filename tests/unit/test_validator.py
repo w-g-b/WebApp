@@ -47,7 +47,14 @@ def test_public_ip_accepted(validator):
 
 
 def test_malformed_url_rejected(validator):
-    malformed_urls = ["not-a-url", "ftp://example.com", "file://local/file", ""]
+    malformed_urls = [
+        "not-a-url",
+        "ftp://example.com",
+        "file://local/file",
+        "https:://example.com",
+        "https:///example.com",
+        "http://example.com",
+    ]
 
     for url in malformed_urls:
         is_valid, error_code = validator.validate_url(url)
@@ -58,5 +65,21 @@ def test_malformed_url_rejected(validator):
 def test_url_length_limit(validator):
     long_url = "https://example.com/" + "a" * 2100
     is_valid, error_code = validator.validate_url(long_url)
+    assert not is_valid
+    assert error_code == "URL_TOO_LONG"
+
+
+def test_empty_url_rejected(validator):
+    is_valid, error_code = validator.validate_url("")
+    assert not is_valid
+    assert error_code == "URL_EMPTY"
+
+    is_valid, error_code = validator.validate_url("   ")
+    assert not is_valid
+    assert error_code == "URL_EMPTY"
+
+
+def test_double_slash_url_rejected(validator):
+    is_valid, error_code = validator.validate_url("https:://example.com")
     assert not is_valid
     assert error_code == "MALFORMED_URL"

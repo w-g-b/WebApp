@@ -53,11 +53,11 @@ def test_malformed_url_rejected():
     for url in malformed_urls:
         is_valid, error_code = validator.validate_url(url)
         assert not is_valid
-        assert error_code in ["HTTP_REJECTED", "MALFORMED_URL"]
+        assert error_code in ["HTTP_REJECTED", "MALFORMED_URL", "URL_EMPTY"]
 
 
 def test_url_length_limit():
     long_url = "https://example.com/" + "a" * 2100
     is_valid, error_code = validator.validate_url(long_url)
     assert not is_valid
-    assert error_code == "MALFORMED_URL"
+    assert error_code == "URL_TOO_LONG"
